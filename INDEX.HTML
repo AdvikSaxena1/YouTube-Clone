@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>YoutuVe — Home</title>
+  <style>
+    /* --------- Reset & base --------- */
+    * { box-sizing: border-box; }
+    html,body { height:100%; margin:0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; color:#111; background:#fafafa; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+    a { color: inherit; text-decoration: none; }
+    img { max-width:100%; display:block; }
+
+    /* --------- Layout --------- */
+    .app {
+      display: grid;
+      grid-template-rows: 64px 1fr;
+      grid-template-columns: 240px 1fr;
+      min-height:100vh;
+      gap:0;
+    }
+
+    header {
+      grid-column: 1 / -1;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding: 8px 16px;
+      background: white;
+      border-bottom: 1px solid #e6e6e6;
+      position: sticky;
+      top:0;
+      z-index: 40;
+    }
+
+    /* left column (sidebar) */
+    nav.sidebar {
+      height: calc(100vh - 64px);
+      padding: 18px 12px;
+      background: white;
+      border-right: 1px solid #ececec;
+      position: sticky;
+      top:64px;
+      overflow:auto;
+    }
+
+    main.content {
+      padding: 18px;
+      background: linear-gradient(180deg, #fafafa, #fff);
+    }
+
+    /* --------- Header content --------- */
+    .header-left { display:flex; align-items:center; gap:16px; }
+    .logo {
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-weight:700;
+      font-size:20px;
+      letter-spacing:0.6px;
+    }
+    .logo-mark {
+      width:36px; height:24px;
+      background: linear-gradient(90deg,#ff3b30,#ffb347);
+      border-radius:4px;
+      display:flex; align-items:center; justify-content:center;
+      color:white; font-weight:800; font-size:12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    /* Search bar */
+    .search-bar {
+      display:flex;
+      align-items:center;
+      gap:8px;
+      width: 56%;
+      max-width:760px;
+      min-width:220px;
+    }
+    .search-bar input {
+      width:100%;
+      padding:10px 12px;
+      border-radius: 2px;
+      border: 1px solid #dcdcdc;
+      background: #fff;
+      outline:none;
+      font-size:14px;
+    }
+    .search-bar button {
+      padding: 10px 14px;
+      border-radius: 2px;
+      border: 1px solid #dcdcdc;
+      background: #f5f5f5;
+      cursor:pointer;
+      font-weight:600;
+    }
+    .header-right { display:flex; align-items:center; gap:12px; }
+
+    .icon-btn {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:36px; height:36px;
+      border-radius:50%;
+      cursor:pointer;
+      border:1px solid transparent;
+      background:transparent;
+    }
+    .icon-btn:hover { background:#f3f3f3; }
+
+    .profile {
+      width:36px; height:36px; border-radius:50%;
+      background: linear-gradient(180deg,#e0e0e0,#bdbdbd);
+      display:flex; align-items:center; justify-content:center;
+      font-weight:700; color:#fff; font-size:14px;
+    }
+
+    /* --------- Sidebar items --------- */
+    .nav-section { margin-bottom:12px; }
+    .nav-item {
+      display:flex; align-items:center; gap:12px;
+      padding:10px 8px; border-radius:8px;
+      color:#333; font-size:14px;
+      cursor:pointer;
+    }
+    .nav-item:hover { background:#f7f7f7; }
+    .nav-item.active { background:#f0f8ff; color:#1a73e8; font-weight:600; }
+
+    /* --------- Channel chips row --------- */
+    .chips {
+      display:flex; gap:8px; align-items:center; padding:8px 0;
+      overflow:auto;
+    }
+    .chip {
+      flex: 0 0 auto;
+      display:flex; gap:8px; align-items:center;
+      padding:6px 10px; border-radius:999px; background:#fff;
+      border:1px solid #eee; font-size:13px; cursor:pointer;
+    }
+    .chip img { width:28px; height:28px; border-radius:50%; object-fit:cover; }
+
+    /* --------- Grid of videos --------- */
+    .video-grid {
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:18px;
+      margin-top:12px;
+    }
+
+    @media (max-width:1200px) {
+      .video-grid { grid-template-columns: repeat(3,1fr); }
+      .search-bar { width:46%; }
+    }
+    @media (max-width:900px) {
+      .app { grid-template-columns: 72px 1fr; }
+      nav.sidebar { width:72px; padding:12px 6px; }
+      .nav-item { justify-content:center; }
+      .video-grid { grid-template-columns: repeat(2,1fr); }
+      .search-bar { display:none; }
+    }
+    @media (max-width:520px) {
+      header { padding:8px; }
+      .video-grid { grid-template-columns: 1fr; gap:12px; }
+      .app { grid-template-columns: 1fr; grid-template-rows: 64px auto 1fr; }
+      nav.sidebar { display:none; }
+    }
+
+    /* --------- Video Card --------- */
+    .card {
+      background: white;
+      border-radius:10px;
+      overflow:hidden;
+      box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+      transition: transform .12s ease, box-shadow .12s ease;
+      cursor:pointer;
+    }
+    .card:hover { transform: translateY(-6px); box-shadow: 0 12px 30px rgba(20,20,20,0.06); }
+
+    .thumb {
+      height: 180px;
+      background: linear-gradient(135deg,#ddd 0%, #bbb 100%);
+      display:flex; align-items:flex-end; justify-content:flex-end;
+      padding:8px;
+      position:relative;
+    }
+    .duration {
+      background: rgba(0,0,0,0.78);
+      color:white; font-size:12px; padding:4px 6px; border-radius:4px;
+    }
+    .card-body { display:flex; gap:12px; padding:12px; align-items:flex-start; }
+    .avatar {
+      width:40px; height:40px; border-radius:50%;
+      background: linear-gradient(180deg,#cfcfcf,#a8a8a8);
+      flex:0 0 40px;
+    }
+    .meta {
+      flex:1;
+      min-width:0;
+    }
+    .meta h4 {
+      margin:0 0 6px 0; font-size:15px; line-height:1.3;
+      color:#111; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    }
+    .meta p {
+      margin:0; font-size:13px; color:#606060;
+      display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+    }
+
+    /* subtitle row small text */
+    .meta .sub {
+      display:block; font-size:13px; color:#6b6b6b; margin-top:8px;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+
+    /* thumbnail overlay sample (category/title preview) */
+    .thumb .label {
+      position:absolute; left:8px; top:8px; background: rgba(255,255,255,0.9);
+      padding:6px 8px; border-radius:6px; font-weight:600; font-size:12px;
+      color:#222;
+    }
+
+    /* small helper */
+    .muted { color:#7a7a7a; font-size:13px; }
+
+    /* bottom footer hint */
+    footer.small {
+      padding:18px; text-align:center; color:#8a8a8a; font-size:13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="YoutuVe home interface">
+    <!-- HEADER -->
+    <header>
+      <div class="header-left">
+        <div class="logo" aria-hidden="true">
+          <div class="logo-mark">YT</div>
+          <div>
+            <div style="font-size:14px; color:#444">YOUTUVE</div>
+            <div style="font-size:11px; color:#9a9a9a; margin-top:2px;">Discover • Watch • Share</div>
+          </div>
+        </div>
+
+        <!-- Search (centered on larger screens) -->
+        <div class="search-bar" role="search" aria-label="Search">
+          <input type="search" placeholder="Search" aria-label="Search videos" />
+          <button aria-label="Search button">Search</button>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button class="icon-btn" title="Create">
+          <!-- simple camera icon via SVG -->
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M21 7l-3 0-1.5-2.5C16.9 3.2 16.6 3 16.25 3H7.75C7.4 3 7.1 3.2 6.86 3.5L5.36 6H3c-1.1 0-2 .9-2 2v9c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2z" fill="#333" opacity="0.9"/>
+            <circle cx="12" cy="13.5" r="3.2" fill="#fff" stroke="#333" stroke-width="0.6"/>
+          </svg>
+        </button>
+
+        <button class="icon-btn" title="Notifications">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 22a2.2 2.2 0 0 0 2.2-2.2H9.8A2.2 2.2 0 0 0 12 22zM18 16v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" fill="#333"/>
+          </svg>
+        </button>
+
+        <div class="profile" title="Your profile">AS</div>
+      </div>
+    </header>
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar" aria-label="Main navigation">
+      <div class="nav-section">
+        <div class="nav-item active" role="button" tabindex="0">
+          <svg width="18" height="18" viewBox="0 0 24 24" style="opacity:.9"><path d="M10 15l5-3-5-3v6zM21 8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8z" fill="#1a73e8"/></svg>
+          <span>Home</span>
+        </div>
+        <div class="nav-item" role="button" tabindex="0">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" fill="#666"/></svg>
+          <span>Shorts</span>
+        </div>
+        <div class="nav-item" role="button" tabindex="0">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4S14.21 4 12 4 8 5.79 8 8s1.79 4 4 4zM6 18v-1c0-2.21 3.58-4 6-4s6 1.79 6 4v1H6z" fill="#666"/></svg>
+          <span>Subscriptions</span>
+        </div>
+      </div>
+
+      <div class="nav-section" style="margin-top:14px;">
+        <div class="muted" style="padding:0 8px; margin-bottom:8px; font-size:13px;">Library</div>
+        <div class="nav-item" role="button" tabindex="0"><span>History</span></div>
+        <div class="nav-item" role="button" tabindex="0"><span>Your videos</span></div>
+        <div class="nav-item" role="button" tabindex="0"><span>Watch later</span></div>
+      </div>
+
+      <div style="height:18px"></div>
+
+      <div class="nav-section">
+        <div class="muted" style="padding:0 8px; margin-bottom:8px; font-size:13px;">More from YoutuVe</div>
+        <div class="nav-item" role="button" tabindex="0"><span>Creator Studio</span></div>
+        <div class="nav-item" role="button" tabindex="0"><span>Settings</span></div>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="content" role="main">
+      <!-- category chips -->
+      <div class="chips" aria-label="Channel suggestions">
+        <div class="chip"><img alt="c1" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28'></svg>">Music</div>
+        <div class="chip"><img alt="c2" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28'></svg>Gaming</div>
+        <div class="chip">News</div>
+        <div class="chip">Trending</div>
+        <div class="chip">Live</div>
+        <div class="chip">Learning</div>
+        <div class="chip">Sports</div>
+      </div>
+
+      <!-- video grid -->
+      <section class="video-grid" aria-label="Recommended videos">
+        <!-- Card 1 -->
+        <article class="card" role="article" aria-label="Video: How to build UI">
+          <div class="thumb" style="background: linear-gradient(135deg,#dfe9f3,#ffffff);">
+            <div class="label">Design</div>
+            <div class="duration">12:34</div>
+          </div>
+          <div class="card-body">
+            <div class="avatar" aria-hidden="true"></div>
+            <div class="meta">
+              <h4>Designing a clean web UI — step by step tutorial</h4>
+              <p><span class="muted">UIWorkshop • 1.2M views</span></p>
+              <span class="sub">1 year ago • 45k likes</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="card">
+          <div class="thumb" style="background: linear-gradient(135deg,#ffdede,#ffe9d6);">
+            <div class="label">Travel</div>
+            <div class="duration">9:21</div>
+          </div>
+          <div class="card-body">
+            <div class="avatar"></div>
+            <div class="meta">
+              <h4>Top 10 travel tips for India — budget edition</h4>
+              <p><span class="muted">Wanderlust • 890k views</span></p>
+              <span class="sub">6 months ago • 12k likes</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="card">
+          <div class="thumb" style="background: linear-gradient(135deg,#f1f8e9,#e8f5e9);">
+            <div class="label">Tech</div>
+            <div class="duration">18:05</div>
+          </div>
+          <div class="card-body">
+            <div class="avatar"></div>
+            <div class="meta">
+              <h4>Node.js Performance Tips — real benchmarks</h4>
+              <p><span class="muted">CodeToday • 2.4M views</span></p>
+              <span class="sub">3 weeks ago • 74k likes</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 4 -->
+        <article class="card">
+          <div class="thumb" style="background: linear-gradient(135deg,#e8e8ff,#f2f2ff);">
+            <div class="label">Music</div>
+            <div class="duration">4:02</div>
+          </div>
+          <div class="card-body">
+            <div class="avatar"></div>
+            <div class="meta">
+              <h4>Relaxing lo-fi beats to code/relax</h4>
+              <p><span class="muted">LoFi Channel • 6.8M views</span></p>
+              <span class="sub">2 days ago • Live</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 5 -->
+        <article class="card">
+          <div class="thumb" style="background: linear-gradient(135deg,#ffe9f2,#fff0f7);">
+            <div class="label">Cooking</div>
+            <div class="duration">7:40</div>
+          </div>
+          <div class="card-body">
+            <div class="avatar"></div>
+            <div class="meta">
+              <h4>5-minute dal fry — quick and tasty</h4>
+              <p><span class="muted">HomeChef • 450k views</span></p>
+              <span class="sub">4 days ago • 2.3k likes</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 6 -->
+        <article class="card">
+          <div class="thumb" style="background: linear-gradient(135deg,#f0f7ff,#eaf6ff);">
+            <div class="label">Education</div>
+            <div class="duration">22:11</div>
+          </div>
+          <div class="card-body">
+            <div class="avatar"></div>
+            <div class="meta">
+              <h4>Algorithms in 20 minutes — crash course</h4>
+              <p><span class="muted">CS Simplified • 3.1M views</span></p>
+              <span class="sub">1 week ago • 32k likes</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 7 -->
+        <article class="card">
+          <div class="thumb" style="background: linear-gradient(135deg,#fff4d6,#fffef0);">
+            <div class="label">Gaming</div>
+            <div class="duration">28:50</div>
+          </div>
+          <div class="card-body">
+            <div class="avatar"></div>
+            <div class="meta">
+              <h4>Epic boss fight — speedrun attempt</h4>
+              <p><span class="muted">GamerZone • 1.9M views</span></p>
+              <span class="sub">9 months ago • 154k likes</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 8 -->
+        <article class="card">
+          <div class="thumb" style="background: linear-gradient(135deg,#e9f7ff,#dff0ff);">
+            <div class="label">Lifestyle</div>
+            <div class="duration">15:00</div>
+          </div>
+          <div class="card-body">
+            <div class="avatar"></div>
+            <div class="meta">
+              <h4>Minimal morning routine for productivity</h4>
+              <p><span class="muted">BetterDays • 800k views</span></p>
+              <span class="sub">3 months ago • 9k likes</span>
+            </div>
+          </div>
+        </article>
+
+      </section>
+
+      <footer class="small" aria-hidden="true">Made with ♥ — YoutuVe UI demo</footer>
+    </main>
+  </div>
+</body>
+</html>
